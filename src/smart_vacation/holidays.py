@@ -7,6 +7,10 @@ def fetch_holidays(year: int) -> list[dict]:
     response.raise_for_status()
     return response.json()
 
+
 if __name__ == "__main__":
-    for holiday in fetch_holidays(2027):
-        print(holiday["date"], holiday["localName"])
+    try:
+        for holiday in fetch_holidays(2027):
+            print(holiday["date"], holiday["localName"], holiday["types"])
+    except httpx.HTTPError:
+        print("Could not reach the holiday service. Try again later")
