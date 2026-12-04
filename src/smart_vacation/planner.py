@@ -38,8 +38,22 @@ def find_deals(year: int, days_off: set[date]) -> list[Deal]:
             day += ONE_DAY
     return deals
 
+def score(deal: Deal) -> float:
+    return deal.days_off / deal.cost
+
+def make_plan(deals: list[Deal], budget: int) -> list[Deal]:
+    plan = []
+    for deal in sorted(deals, key=score, reverse=True):
+        if deal.cost <= budget:
+            plan.append(deal)
+            budget -= deal.cost
+    return plan
+
 if __name__ == "__main__":
-    days_off = {date(2027, 3, 25), date(2027, 3, 26), date(2027, 3, 29)}
-    for deal in find_deals(2027, days_off):
-        if deal.start.month == 3:
-            print(deal)
+    from smart_vacation.holidays import get_days_off
+
+    year = int(input("Year: "))
+    budget = int(input("Vacation days: "))
+    days_off = get_days_off(year, {"Juleaftensdag", "Nytårsaftensdag"})
+    for deal in make_plan(find_deals(year, days_off), budget):
+        print(f"{deal.start} to {deal.end}: use {deal.cost}, get {deal.days_off} off")
