@@ -7,7 +7,10 @@ authors = [
     { name = "Joshua-kea", email = "josv0002@stud.kea.dk" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "httpx>=0.29.0",
+    "streamlit>=1.68.0",
+]
 
 [project.scripts]
 smart-vacation = "smart_vacation:main"
