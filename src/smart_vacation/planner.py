@@ -103,3 +103,5 @@ if __name__ == "__main__":
     plan = make_plan(find_deals(year, days_off), budget)
     for b in find_breaks(year, plan, days_off):
         print(f"{b.start} to {b.end} use {b.cost}, get {b.length} off")
+
+    print(f"Days left over: {budget - len(vacation_days(plan))}")
