@@ -49,7 +49,19 @@ def make_plan(deals: list[Deal], budget: int) -> list[Deal]:
             budget -= deal.cost
     return plan
 
+def vacation_days(plan: list[Deal]) -> set[date]:
+    days = set()
+    for deal in plan:
+        day = deal.start
+        while day <= deal.end:
+            days.add(day)
+            day += ONE_DAY
+    return days
+
 if __name__ == "__main__":
+    test_plan = [Deal(date(2027, 3, 22), date(2027, 3, 24), 3, 10)]
+    print(sorted(vacation_days(test_plan)))
+    
     from smart_vacation.holidays import get_days_off
 
     year = int(input("Year: "))
