@@ -5,6 +5,7 @@ from smart_vacation.workdays import is_work_day
 
 ONE_DAY = timedelta(days=1)
 
+
 @dataclass
 class Deal:
     start: date
@@ -13,12 +14,21 @@ class Deal:
     days_off: int
 
 
-def count_days_off(day: date, step: timedelta, days_off: set[date]) -> int: 
+@dataclass
+class Break:
+    start: date
+    end: date
+    cost: int
+    length: int
+
+
+def count_days_off(day: date, step: timedelta, days_off: set[date]) -> int:
     count = 0
     while not is_work_day(day, days_off):
         count += 1
-        day += step 
+        day += step
     return count
+
 
 def find_deals(year: int, days_off: set[date]) -> list[Deal]:
     deals = []
@@ -38,8 +48,10 @@ def find_deals(year: int, days_off: set[date]) -> list[Deal]:
             day += ONE_DAY
     return deals
 
+
 def score(deal: Deal) -> float:
     return deal.days_off / deal.cost
+
 
 def make_plan(deals: list[Deal], budget: int) -> list[Deal]:
     plan = []
@@ -48,6 +60,7 @@ def make_plan(deals: list[Deal], budget: int) -> list[Deal]:
             plan.append(deal)
             budget -= deal.cost
     return plan
+
 
 def vacation_days(plan: list[Deal]) -> set[date]:
     days = set()
@@ -58,14 +71,35 @@ def vacation_days(plan: list[Deal]) -> set[date]:
             day += ONE_DAY
     return days
 
+
+def find_breaks(year: int, plan: list[Deal], days_off: set[date]) -> list[Break]:
+    vacation = vacation_days(plan)
+    all_off = days_off | vacation
+    breaks = []
+    day = date(year, 1, 1)
+    last_day = date(year, 12, 31)
+    while day <= last_day:
+        if is_work_day(day, all_off):
+            day += ONE_DAY
+        else:
+            start = day
+            cost = 0
+            while not is_work_day(day, all_off):
+                if day in vacation:
+                    cost += 1
+                day += ONE_DAY
+            if cost > 0:
+                end = day - ONE_DAY
+                breaks.append(Break(start, end, cost, (end - start).days + 1))
+    return breaks
+
+
 if __name__ == "__main__":
-    test_plan = [Deal(date(2027, 3, 22), date(2027, 3, 24), 3, 10)]
-    print(sorted(vacation_days(test_plan)))
-    
     from smart_vacation.holidays import get_days_off
 
     year = int(input("Year: "))
     budget = int(input("Vacation days: "))
     days_off = get_days_off(year, {"Juleaftensdag", "Nytårsaftensdag"})
-    for deal in make_plan(find_deals(year, days_off), budget):
-        print(f"{deal.start} to {deal.end}: use {deal.cost}, get {deal.days_off} off")
+    plan = make_plan(find_deals(year, days_off), budget)
+    for b in find_breaks(year, plan, days_off):
+        print(f"{b.start} to {b.end} use {b.cost}, get {b.length} off")
