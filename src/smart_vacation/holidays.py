@@ -17,6 +17,13 @@ def get_days_off(year: int, extra_days: set[str]) -> set[date]:
             days_off.add(date.fromisoformat(holiday["date"]))
     return days_off
 
+def get_optional_holidays(year: int) -> list[str]:
+    names = []
+    for holiday in fetch_holidays(year):
+        if "Public" not in holiday["types"]:
+            names.append(holiday["localName"])
+    return names
+
 
 if __name__ == "__main__":
     year = int(input("Year: "))
