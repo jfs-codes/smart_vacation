@@ -1,0 +1,19 @@
+# Smart Vacation
+
+A Streamlit app that plans your vacation days around Danish public holidays, so you get the most days off in a row.
+
+## How it works
+1. It fetches Danish holidays for the chosen year from the Nager.Date API.
+2. It finds every stretch of work days between days off.
+3. It picks the stretches that give the most days off per vacation day, until your vacation days run out.
+
+## Run it
+You need [uv](https://docs.astral.sh/uv/) installed.
+
+```
+git clone <your repo link>
+cd smart_vacation
+uv sync
+uv run streamlit run src/smart_vacation/app.py
+```
+The app opens in your browser at http://localhost:8501.
