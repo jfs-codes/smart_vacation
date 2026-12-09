@@ -5,7 +5,7 @@ import streamlit as st
 
 from smart_vacation.holidays import get_days_off, get_optional_holidays
 from smart_vacation.planner import find_breaks, find_deals, make_plan, vacation_days
-from smart_vacation.workdays import weekends
+from smart_vacation.workdays import days_in_stretch, days_not_working, weekends
 
 
 def show_plan(first_day: date, last_day: date, days_off: set[date], budget: int):
@@ -63,4 +63,31 @@ if work_type == "Monday to Friday":
         except httpx.HTTPError:
             st.error("Could not reach the holiday service. Try again later")
 else:
-    st.write("Shift schedule coming soon")
+    if "stretches" not in st.session_state:
+        st.session_state.stretches = []
+
+    picked = st.date_input(
+        "When do you work? Click one day, or a first and last day",
+        value=(),
+        min_value=date.today(),
+        format="DD.MM.YYYY",
+    )
+    if st.button("Add") and picked:
+        st.session_state.stretches.append((picked[0], picked[-1]))
+    if st.button("Clear all"):
+        st.session_state.stretches = []
+
+    work_dates = set()
+    for first, last in st.session_state.stretches:
+        work_dates |= days_in_stretch(first, last)
+        if first == last:
+            st.write(f"- {first:%d.%m.%Y}")
+        else:
+            st.write(f"- {first:%d.%m.%Y} to {last:%d.%m.%Y}")
+
+    if st.button("Plan my vacation"):
+        if work_dates:
+            days_off = days_not_working(work_dates)
+            show_plan(min(work_dates), max(work_dates), days_off, budget)
+        else:
+            st.warning("Add your work days first")
