@@ -1,13 +1,15 @@
-from datetime import date
+from datetime import date, timedelta
 
 
 def is_work_day(day: date, days_off: set[date]) -> bool:
-    is_weekday = day.weekday() < 5  # Monday is 0, Friday is 4
-    return is_weekday and day not in days_off
+    return day not in days_off
 
 
-if __name__ == "__main__":
-    days_off = {date(2027, 12, 24)}
-    print(is_work_day(date(2027, 12, 23), days_off))
-    print(is_work_day(date(2027, 12, 24), days_off))
-    print(is_work_day(date(2027, 12, 25), days_off))
+def weekends(year: int) -> set[date]:
+    days = set()
+    day = date(year, 1, 1)
+    while day.year == year:
+        if day.weekday() >= 5:  # Saturday is 5, Sunday is 6
+            days.add(day)
+        day += timedelta(days=1)
+    return days

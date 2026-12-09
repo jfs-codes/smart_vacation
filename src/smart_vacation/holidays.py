@@ -24,11 +24,3 @@ def get_optional_holidays(year: int) -> list[str]:
         if "Public" not in holiday["types"]:
             names.append(holiday["name"])
     return names
-
-
-if __name__ == "__main__":
-    year = int(input("Year: "))
-    try:
-        print(sorted(get_days_off(year, {"Juleaftensdag"})))
-    except httpx.HTTPError:
-        print("Could not reach the holiday service. Try again later")

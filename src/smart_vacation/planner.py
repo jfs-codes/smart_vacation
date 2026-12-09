@@ -76,7 +76,7 @@ def find_breaks(year: int, plan: list[Deal], days_off: set[date]) -> list[Break]
     vacation = vacation_days(plan)
     all_off = days_off | vacation
     breaks = []
-    day = date(year, 1, 1)
+    day = max(date(year, 1, 1), date.today())
     last_day = date(year, 12, 31)
     while day <= last_day:
         if is_work_day(day, all_off):
@@ -92,16 +92,3 @@ def find_breaks(year: int, plan: list[Deal], days_off: set[date]) -> list[Break]
                 end = day - ONE_DAY
                 breaks.append(Break(start, end, cost, (end - start).days + 1))
     return breaks
-
-
-if __name__ == "__main__":
-    from smart_vacation.holidays import get_days_off
-
-    year = int(input("Year: "))
-    budget = int(input("Vacation days: "))
-    days_off = get_days_off(year, {"Juleaftensdag", "Nytårsaftensdag"})
-    plan = make_plan(find_deals(year, days_off), budget)
-    for b in find_breaks(year, plan, days_off):
-        print(f"{b.start} to {b.end} use {b.cost}, get {b.length} off")
-
-    print(f"Days left over: {budget - len(vacation_days(plan))}")
