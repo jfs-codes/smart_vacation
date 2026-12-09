@@ -16,4 +16,11 @@ cd smart_vacation
 uv sync
 uv run streamlit run src/smart_vacation/app.py
 ```
+
+Or with Docker:
+```
+docker build -t smart-vacation .
+docker run -p 8501:8501 smart-vacation
+```
+
 The app opens in your browser at http://localhost:8501.
