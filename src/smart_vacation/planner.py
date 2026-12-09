@@ -32,7 +32,7 @@ def count_days_off(day: date, step: timedelta, days_off: set[date]) -> int:
 
 def find_deals(year: int, days_off: set[date]) -> list[Deal]:
     deals = []
-    day = date(year, 1, 1)
+    day = max(date(year, 1, 1), date.today())
     last_day = date(year, 12, 31)
     while day <= last_day:
         if is_work_day(day, days_off):

@@ -11,7 +11,7 @@ st.write("Get the most days off for your vacation days")
 
 this_year = date.today().year
 
-year = st.number_input("Year", min_value=this_year + 1, max_value=9998, value=this_year)
+year = st.number_input("Year", min_value=this_year, max_value=9998, value=this_year)
 vacation = st.number_input("Vacation days", min_value=1, value=25)
 extra = st.number_input(
     "Extra days off (e.g. senior days)", min_value=0, value=0
