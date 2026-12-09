@@ -25,7 +25,7 @@ also_off = st.multiselect("Which of these do you also get off?", optional)
 if st.button("Plan my vacation"):
     budget = vacation + extra
     try:
-        days_off = get_days_off(year, set(also_off)) | weekends(year)
+        days_off = get_days_off(year, set(also_off)) | weekends(year) | weekends(year + 1)
         first_day = max(date(year, 1, 1), date.today())
         last_day = date(year, 12, 31)
         plan = make_plan(find_deals(first_day, last_day, days_off), budget)
