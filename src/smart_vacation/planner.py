@@ -30,10 +30,9 @@ def count_days_off(day: date, step: timedelta, days_off: set[date]) -> int:
     return count
 
 
-def find_deals(year: int, days_off: set[date]) -> list[Deal]:
+def find_deals(first_day: int, last_day: date, days_off: set[date]) -> list[Deal]:
     deals = []
-    day = max(date(year, 1, 1), date.today())
-    last_day = date(year, 12, 31)
+    day = first_day
     while day <= last_day:
         if is_work_day(day, days_off):
             start = day
@@ -72,12 +71,11 @@ def vacation_days(plan: list[Deal]) -> set[date]:
     return days
 
 
-def find_breaks(year: int, plan: list[Deal], days_off: set[date]) -> list[Break]:
+def find_breaks(first_day: int, last_day: int, plan: list[Deal], days_off: set[date]) -> list[Break]:
     vacation = vacation_days(plan)
     all_off = days_off | vacation
     breaks = []
-    day = max(date(year, 1, 1), date.today())
-    last_day = date(year, 12, 31)
+    day = first_day
     while day <= last_day:
         if is_work_day(day, all_off):
             day += ONE_DAY
