@@ -73,17 +73,23 @@ else:
         format="DD.MM.YYYY",
     )
     if st.button("Add") and picked:
-        st.session_state.stretches.append((picked[0], picked[-1]))
+        stretch = (picked[0], picked[-1])
+        if stretch not in st.session_state.stretches:
+            st.session_state.stretches.append(stretch)
     if st.button("Clear all"):
         st.session_state.stretches = []
 
     work_dates = set()
     for first, last in st.session_state.stretches:
         work_dates |= days_in_stretch(first, last)
+        col1, col2 = st.columns([4, 1])
         if first == last:
-            st.write(f"- {first:%d.%m.%Y}")
+            col1.write(f"{first:%d.%m.%Y}")
         else:
-            st.write(f"- {first:%d.%m.%Y} to {last:%d.%m.%Y}")
+            col1.write(f"{first:%d.%m.%Y} to {last:%d.%m.%Y}")
+        if col2.button("Remove", key=f"remove {first} {last}"):
+            st.session_state.stretches.remove((first, last))
+            st.rerun()
 
     if st.button("Plan my vacation"):
         if work_dates:
