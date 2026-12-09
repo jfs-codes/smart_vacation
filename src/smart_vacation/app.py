@@ -1,3 +1,5 @@
+from datetime import date
+
 import httpx
 import streamlit as st
 
@@ -7,10 +9,12 @@ from smart_vacation.planner import find_breaks, find_deals, make_plan, vacation_
 st.title("Smart Vacation")
 st.write("Get the most days off for your vacation days")
 
-year = st.number_input("Year", min_value=2025, max_value=2035, value=2027)
-vacation = st.number_input("Vacation days", min_value=0, max_value=50, value=10)
+this_year = date.today().year
+
+year = st.number_input("Year", min_value=this_year + 1, max_value=9998, value=this_year)
+vacation = st.number_input("Vacation days", min_value=1, value=25)
 extra = st.number_input(
-    "Extra days off (e.g. senior days)", min_value=0, max_value=20, value=0
+    "Extra days off (e.g. senior days)", min_value=0, value=0
 )
 
 try:
@@ -24,8 +28,27 @@ if st.button("Plan my vacation"):
     try:
         days_off = get_days_off(year, set(also_off))
         plan = make_plan(find_deals(year, days_off), budget)
+        rows = []
+        total_off = 0
         for b in find_breaks(year, plan, days_off):
-            st.write(f"**{b.start} to {b.end}**: use {b.cost}, get {b.length} days off")
-        st.write(f"Days left over: {budget - len(vacation_days(plan))}")
+            rows.append(
+                {
+                    "From": f"{b.start:%d.%m.%Y}",
+                    "To": f"{b.end:%d.%m.%Y}",
+                    "Vacation days": str(b.cost),
+                    "Days off": str(b.length),
+                }
+            )
+            total_off += b.length
+        used = len(vacation_days(plan))
+        rows.append(
+            {
+                "From": "**Total**",
+                "To": "",
+                "Vacation days": f"**{used}/{budget}**",
+                "Days off": f"**{total_off}**",
+            }
+        )
+        st.table(rows, hide_index=True)
     except httpx.HTTPError:
         st.error("Could not reach the holiday service. Try again later")
