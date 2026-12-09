@@ -16,7 +16,7 @@ extra = st.number_input(
 try:
     optional = get_optional_holidays(year)
 except httpx.HTTPError:
-    optional: []
+    optional = []
 also_off = st.multiselect("Which of these do you also get off?", optional)
 
 if st.button("Plan my vacation"):
