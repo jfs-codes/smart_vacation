@@ -2,6 +2,8 @@
 
 A Streamlit app that plans your vacation days around Danish public holidays, so you get the most days off in a row.
 
+**Try it live:** (https://smart-vacation.streamlit.app/)
+
 ## How it works
 Choose how you work:
 - **Monday to Friday:** the app fetches Danish holidays for the chosen year from the Nager.Date API. You can tick extra days you also get off (like Christmas Eve).
@@ -25,7 +27,7 @@ docker build -t smart-vacation .
 docker run -p 8501:8501 smart-vacation
 ```
 
-The app opens in your browser at http://localhost:8501.
+The app opens in your browser at http://localhost:8501. 
 
 ## Tests
 ```
