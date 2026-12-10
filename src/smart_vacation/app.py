@@ -74,7 +74,7 @@ def show_plan(
             if deal.start.month == month:
                 found = True
         if not found:
-            st.warning(f"Could not fit any vacation in {MONTHS[month -1]}")
+            st.warning(f"Could not fit any vacation in {MONTHS[month - 1]}")
 
 
 st.title("Smart Vacation")

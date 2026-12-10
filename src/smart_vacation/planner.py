@@ -100,6 +100,7 @@ def find_breaks(
                 breaks.append(Break(start, end, cost, (end - start).days + 1))
     return breaks
 
+
 def skip_months(deals: list[Deal], months: set[int]) -> list[Deal]:
     allowed = []
     for deal in deals:

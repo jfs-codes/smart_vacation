@@ -26,3 +26,8 @@ docker run -p 8501:8501 smart-vacation
 ```
 
 The app opens in your browser at http://localhost:8501.
+
+## Tests
+```
+uv run pytest
+```
