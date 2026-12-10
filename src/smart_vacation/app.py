@@ -4,12 +4,48 @@ import httpx
 import streamlit as st
 
 from smart_vacation.holidays import get_days_off, get_optional_holidays
-from smart_vacation.planner import find_breaks, find_deals, make_plan, vacation_days
+from smart_vacation.planner import (
+    find_breaks,
+    find_deals,
+    make_plan,
+    skip_months,
+    vacation_days,
+)
 from smart_vacation.workdays import days_in_stretch, days_not_working, weekends
 
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
 
-def show_plan(first_day: date, last_day: date, days_off: set[date], budget: int):
-    plan = make_plan(find_deals(first_day, last_day, days_off), budget)
+
+def month_numbers(names: list[str]) -> set[int]:
+    numbers = set()
+    for name in names:
+        numbers.add(MONTHS.index(name) + 1)
+    return numbers
+
+
+def show_plan(
+    first_day: date,
+    last_day: date,
+    days_off: set[date],
+    budget: int,
+    never: set[int],
+    must: set[int],
+):
+    deals = skip_months(find_deals(first_day, last_day, days_off), never)
+    plan = make_plan(deals, budget, must)
     rows = []
     total_off = 0
     for b in find_breaks(first_day, last_day, plan, days_off):
@@ -32,6 +68,13 @@ def show_plan(first_day: date, last_day: date, days_off: set[date], budget: int)
         }
     )
     st.table(rows, hide_index=True)
+    for month in must:
+        found = False
+        for deal in plan:
+            if deal.start.month == month:
+                found = True
+        if not found:
+            st.warning(f"Could not fit any vacation in {MONTHS[month -1]}")
 
 
 st.title("Smart Vacation")
@@ -41,6 +84,8 @@ work_type = st.radio("How do you work?", ["Monday to Friday", "Shift schedule"])
 vacation = st.number_input("Vacation days", min_value=1, value=25)
 extra = st.number_input("Extra days off (e.g. senior days)", min_value=0, value=0)
 budget = vacation + extra
+never = month_numbers(st.multiselect("Months you never want vacation in", MONTHS))
+must = month_numbers(st.multiselect("Months you must have vacation in", MONTHS))
 
 if work_type == "Monday to Friday":
     this_year = date.today().year
@@ -59,7 +104,7 @@ if work_type == "Monday to Friday":
             )
             first_day = max(date(year, 1, 1), date.today())
             last_day = date(year, 12, 31)
-            show_plan(first_day, last_day, days_off, budget)
+            show_plan(first_day, last_day, days_off, budget, never, must)
         except httpx.HTTPError:
             st.error("Could not reach the holiday service. Try again later")
 else:
@@ -94,6 +139,6 @@ else:
     if st.button("Plan my vacation"):
         if work_dates:
             days_off = days_not_working(work_dates)
-            show_plan(min(work_dates), max(work_dates), days_off, budget)
+            show_plan(min(work_dates), max(work_dates), days_off, budget, never, must)
         else:
             st.warning("Add your work days first")

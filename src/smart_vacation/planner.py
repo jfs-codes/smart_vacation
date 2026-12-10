@@ -52,10 +52,17 @@ def score(deal: Deal) -> float:
     return deal.days_off / deal.cost
 
 
-def make_plan(deals: list[Deal], budget: int) -> list[Deal]:
+def make_plan(deals: list[Deal], budget: int, must_months: set[int]) -> list[Deal]:
     plan = []
-    for deal in sorted(deals, key=score, reverse=True):
-        if deal.cost <= budget:
+    best_first = sorted(deals, key=score, reverse=True)
+    for month in must_months:
+        for deal in best_first:
+            if deal.start.month == month and deal.cost <= budget:
+                plan.append(deal)
+                budget -= deal.cost
+                break
+    for deal in best_first:
+        if deal not in plan and deal.cost <= budget:
             plan.append(deal)
             budget -= deal.cost
     return plan
@@ -92,3 +99,10 @@ def find_breaks(
                 end = day - ONE_DAY
                 breaks.append(Break(start, end, cost, (end - start).days + 1))
     return breaks
+
+def skip_months(deals: list[Deal], months: set[int]) -> list[Deal]:
+    allowed = []
+    for deal in deals:
+        if deal.start.month not in months and deal.end.month not in months:
+            allowed.append(deal)
+    return allowed
