@@ -14,6 +14,7 @@ def weekends(year: int) -> set[date]:
         day += timedelta(days=1)
     return days
 
+
 def days_not_working(work_dates: set[date]) -> set[date]:
     days = set()
     day = min(work_dates)
@@ -22,6 +23,7 @@ def days_not_working(work_dates: set[date]) -> set[date]:
             days.add(day)
         day += timedelta(days=1)
     return days
+
 
 def days_in_stretch(first: date, last: date) -> set[date]:
     days = set()

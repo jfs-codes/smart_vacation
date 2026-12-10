@@ -1,7 +1,7 @@
 [project]
 name = "smart-vacation"
 version = "0.1.0"
-description = "Add your description here"
+description = "Plans your vacation days around Danish holidays to get the most days off"
 readme = "README.md"
 authors = [
     { name = "Joshua-kea", email = "josv0002@stud.kea.dk" }
